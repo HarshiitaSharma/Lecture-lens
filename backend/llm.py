@@ -12,7 +12,7 @@ from . import prompts
 from .chunking import fixed_chunks
 
 load_dotenv()
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "90000"))   # per-request timeout, so a call can never hang forever
 RETRIES = int(os.getenv("GEMINI_RETRIES", "5"))
 # Errors worth retrying: rate limits, server overload, timeouts. Anything else (bad key, wrong model name) fails at once.
@@ -52,6 +52,17 @@ def _get_client():
     return _client
 
 
+def _model_hint() -> str:
+    """When the model name is wrong or retired, say which models this key can use."""
+    try:
+        names = [m.name.replace("models/", "") for m in _get_client().models.list()
+                 if "generateContent" in (getattr(m, "supported_actions", None) or ["generateContent"])]
+        flash = [n for n in names if "flash" in n][:8]
+        return f"  >> Set GEMINI_MODEL to one of: {', '.join(flash or names[:8])}"
+    except Exception:
+        return "  >> Set GEMINI_MODEL to a current model name (see Google AI Studio)."
+
+
 def _retry_delay(msg: str, attempt: int) -> float:
     """Use the wait time Gemini asks for on a 429 ('retry in 23s'); otherwise back off exponentially."""
     m = re.search(r"retry in ([0-9.]+)\s*s", msg, re.I) or re.search(r"retryDelay['\"]?\s*:\s*['\"]?([0-9.]+)s", msg)
@@ -75,7 +86,8 @@ def _generate(prompt: str, schema=None, retries: int | None = None):
         except Exception as e:
             msg = str(e)
             if attempt == retries - 1 or not any(k in msg.upper() for k in RETRIABLE):
-                raise RuntimeError(f"Gemini call failed ({type(e).__name__}) with model '{MODEL}': {msg[:400]}") from e
+                hint = _model_hint() if "404" in msg or "NOT_FOUND" in msg.upper() else ""
+                raise RuntimeError(f"Gemini call failed ({type(e).__name__}) with model '{MODEL}': {msg[:400]}{hint}") from e
             delay = _retry_delay(msg, attempt)
             print(f"  [Gemini retry {attempt + 1}/{retries - 1} in {delay:.0f}s] {msg[:140]}", flush=True)
             time.sleep(delay)
