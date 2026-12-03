@@ -1,10 +1,57 @@
 import os
+import socket
+import sys
+import threading
 import time
+from pathlib import Path
 
 import requests
 import streamlit as st
 
-BACKEND = os.getenv("BACKEND_URL", "http://127.0.0.1:8000")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # so `backend` can be imported on any host
+
+# Hosted secrets (Streamlit Cloud) -> environment variables, BEFORE the backend is imported.
+try:
+    for _k in ("GEMINI_API_KEY", "GEMINI_MODEL", "WHISPER_MODEL", "WHISPER_LANGUAGE", "HF_TOKEN"):
+        if _k in st.secrets and _k not in os.environ:
+            os.environ[_k] = str(st.secrets[_k])
+except Exception:
+    pass   # no secrets file (local runs use .env)
+
+
+def _port_open(host, port):
+    with socket.socket() as s:
+        s.settimeout(0.5)
+        return s.connect_ex((host, port)) == 0
+
+
+@st.cache_resource
+def start_embedded_backend():
+    """Hosts like Streamlit Cloud only run `streamlit run`, so start the FastAPI backend inside this process.
+    If a backend is already listening (local dev, Docker), use that one instead."""
+    host, port = "127.0.0.1", int(os.getenv("BACKEND_PORT", "8000"))
+    if _port_open(host, port):
+        return f"http://{host}:{port}"
+    import uvicorn
+    from backend.main import app as api
+    server = uvicorn.Server(uvicorn.Config(api, host=host, port=port, log_level="warning"))
+    threading.Thread(target=server.run, daemon=True).start()
+    for _ in range(100):
+        if _port_open(host, port):
+            break
+        time.sleep(0.1)
+
+    def warm_up():   # download/load Whisper in the background so the first upload is not slow
+        try:
+            from backend import transcribe
+            transcribe.get_model()
+        except Exception as e:
+            print("Whisper warm-up skipped:", e)
+    threading.Thread(target=warm_up, daemon=True).start()
+    return f"http://{host}:{port}"
+
+
+BACKEND = os.getenv("BACKEND_URL") or start_embedded_backend()
 st.set_page_config(page_title="Lecture AI", layout="wide")
 ss = st.session_state
 for k in ("transcript", "summary", "concepts", "quiz"):
