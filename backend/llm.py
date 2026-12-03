@@ -1,5 +1,6 @@
 """Gemini wrapper: summaries, concepts, quiz. Model name comes from GEMINI_MODEL."""
 import os
+import re
 import time
 
 from dotenv import load_dotenv
@@ -12,6 +13,11 @@ from .chunking import fixed_chunks
 
 load_dotenv()
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "90000"))   # per-request timeout, so a call can never hang forever
+RETRIES = int(os.getenv("GEMINI_RETRIES", "5"))
+# Errors worth retrying: rate limits, server overload, timeouts. Anything else (bad key, wrong model name) fails at once.
+RETRIABLE = ("429", "RESOURCE_EXHAUSTED", "500", "502", "503", "504", "UNAVAILABLE",
+             "DEADLINE", "TIMEOUT", "TIMED OUT", "OVERLOADED", "CONNECTION")
 _client = None
 
 
@@ -41,24 +47,38 @@ class Quiz(BaseModel):
 def _get_client():
     global _client
     if _client is None:
-        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
+                               http_options=types.HttpOptions(timeout=TIMEOUT_MS))
     return _client
 
 
-def _generate(prompt: str, schema=None, retries: int = 3):
+def _retry_delay(msg: str, attempt: int) -> float:
+    """Use the wait time Gemini asks for on a 429 ('retry in 23s'); otherwise back off exponentially."""
+    m = re.search(r"retry in ([0-9.]+)\s*s", msg, re.I) or re.search(r"retryDelay['\"]?\s*:\s*['\"]?([0-9.]+)s", msg)
+    if m:
+        return min(float(m.group(1)) + 2, 90)
+    return min(5 * 2 ** attempt, 60)
+
+
+def _generate(prompt: str, schema=None, retries: int | None = None):
+    retries = retries or RETRIES
     kwargs = {"temperature": 0.3}
     if schema is not None:
         kwargs.update(response_mime_type="application/json", response_schema=schema)
     config = types.GenerateContentConfig(**kwargs)
     for attempt in range(retries):
         try:
-            return _get_client().models.generate_content(
-                model=MODEL, contents=prompt, config=config
-            )
-        except Exception:
-            if attempt == retries - 1:
-                raise
-            time.sleep(2 ** (attempt + 1))  # back off on rate limits
+            r = _get_client().models.generate_content(model=MODEL, contents=prompt, config=config)
+            if r.text is None:
+                raise RuntimeError("Gemini returned an empty response (it may have been blocked).")
+            return r
+        except Exception as e:
+            msg = str(e)
+            if attempt == retries - 1 or not any(k in msg.upper() for k in RETRIABLE):
+                raise RuntimeError(f"Gemini call failed ({type(e).__name__}) with model '{MODEL}': {msg[:400]}") from e
+            delay = _retry_delay(msg, attempt)
+            print(f"  [Gemini retry {attempt + 1}/{retries - 1} in {delay:.0f}s] {msg[:140]}", flush=True)
+            time.sleep(delay)
 
 
 def summarise_chunked(transcript: str) -> str:
