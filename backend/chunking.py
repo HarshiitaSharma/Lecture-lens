@@ -5,7 +5,7 @@ Day 3: add embedding-based topic segmentation and compare the two in your evalua
 """
 
 
-def fixed_chunks(transcript: str, max_words: int = 250) -> list[str]:
+def fixed_chunks(transcript: str, max_words: int = 500) -> list[str]:
     """Split transcript lines into chunks of roughly max_words words."""
     chunks, current, count = [], [], 0
     for line in transcript.splitlines():
