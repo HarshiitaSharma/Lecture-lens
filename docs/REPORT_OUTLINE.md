@@ -17,7 +17,7 @@
    - 7.4 Backend tests: processing time for 10 minutes, error handling.
 8. **Results discussion and error analysis:** which technical terms failed; where summaries missed or added things; failure cases.
 9. **Limitations and responsible use:** see README section 7; hallucination, bias, privacy.
-10. **Deployment:** Docker, Hugging Face Space, secrets handling.
+10. **Deployment:** Streamlit Community Cloud, secrets handling, the embedded-backend design, and why Hugging Face Docker Spaces was not used (it now needs a paid plan).
 11. **Team contributions and AI assistance disclosure.**
 12. **Conclusion and future work:** longer lectures, topic navigation, retrieval-based chatbot, speaker labels, better quiz verification.
 
