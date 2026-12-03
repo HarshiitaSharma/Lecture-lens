@@ -7,8 +7,16 @@ ENV PATH=/home/user/.local/bin:$PATH \
 WORKDIR /home/user/app
 COPY --chown=user requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-# Download the Whisper model at build time so the first request is not slow
-RUN python -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"
+
+# Pre-download the Whisper model so the first request is fast. Kept BEFORE "COPY . ." so editing app code does not repeat it.
+# - If a Space secret named HF_TOKEN exists (use a READ-ONLY token), the download is authenticated (higher rate limits).
+# - This step never fails the build: if the download is rate-limited, the model downloads on first use instead.
+RUN --mount=type=secret,id=HF_TOKEN,mode=0444,required=false \
+    ( if [ -f /run/secrets/HF_TOKEN ]; then export HF_TOKEN="$(cat /run/secrets/HF_TOKEN)"; fi; \
+      python -c "from faster_whisper import WhisperModel; WhisperModel('${WHISPER_MODEL}', device='cpu', compute_type='int8')" ) \
+    || echo "Model pre-download skipped; it will download on first use."
+
 COPY --chown=user . .
 EXPOSE 7860
 CMD ["bash", "start.sh"]
+
