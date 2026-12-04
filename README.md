@@ -220,7 +220,7 @@ Create a `.env` file in the project root.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 BACKEND_URL=http://localhost:8000
 ```
 
