@@ -96,36 +96,41 @@ def _is_model_missing(msg: str) -> bool:
 
 
 def _generate(prompt: str, schema=None, retries: int | None = None):
+    """Call Gemini. Retries transient errors (429/5xx) with back-off; if a model stays overloaded or is
+    retired, moves on to the next model in FALLBACK_MODELS (each model gets its own retry budget)."""
     global MODEL
     retries = retries or RETRIES
     kwargs = {"temperature": 0.3, "max_output_tokens": MAX_OUT}
     if schema is not None:
         kwargs.update(response_mime_type="application/json", response_schema=schema)
     config = types.GenerateContentConfig(**kwargs)
-    tried = {MODEL}
-    attempt = 0
-    while attempt < retries:
-        try:
-            r = _get_client().models.generate_content(model=MODEL, contents=prompt, config=config)
-            if r.text is None:
-                raise RuntimeError("Gemini returned an empty response (it may have been blocked).")
-            return r
-        except Exception as e:
-            msg = str(e)
-            if _is_model_missing(msg):                       # retired / unknown model: switch to a fallback
-                nxt = next((m for m in FALLBACK_MODELS if m not in tried), None)
-                if nxt:
-                    print(f"  [Gemini model '{MODEL}' unavailable; switching to '{nxt}']", flush=True)
-                    MODEL = nxt
-                    tried.add(nxt)
-                    continue                                 # does not use up a retry
-                raise RuntimeError(f"Gemini call failed ({type(e).__name__}) with model '{MODEL}': {msg[:400]}{_model_hint()}") from e
-            attempt += 1
-            if attempt == retries or not any(k in msg.upper() for k in RETRIABLE):
-                raise RuntimeError(f"Gemini call failed ({type(e).__name__}) with model '{MODEL}': {msg[:400]}") from e
-            delay = _retry_delay(msg, attempt - 1)
-            print(f"  [Gemini retry {attempt}/{retries - 1} in {delay:.0f}s] {msg[:140]}", flush=True)
-            time.sleep(delay)
+    models = [MODEL] + [m for m in FALLBACK_MODELS if m != MODEL]
+    last_msg, last_exc = "", None
+    for mi, model in enumerate(models):
+        for attempt in range(retries):
+            try:
+                r = _get_client().models.generate_content(model=model, contents=prompt, config=config)
+                if r.text is None:
+                    raise RuntimeError("Gemini returned an empty response (it may have been blocked).")
+                if model != MODEL:
+                    print(f"  [Gemini now using '{model}']", flush=True)
+                    MODEL = model                           # remember the model that works
+                return r
+            except Exception as e:
+                last_exc, last_msg = e, str(e)
+                if _is_model_missing(last_msg):             # retired / unknown model: go straight to the next one
+                    print(f"  [Gemini model '{model}' unavailable]", flush=True)
+                    break
+                if not any(k in last_msg.upper() for k in RETRIABLE):
+                    raise RuntimeError(f"Gemini call failed ({type(e).__name__}) with model '{model}': {last_msg[:400]}") from e
+                if attempt == retries - 1:                  # still overloaded after all retries: next model
+                    print(f"  [Gemini model '{model}' still overloaded; trying next model]", flush=True)
+                    break
+                delay = _retry_delay(last_msg, attempt)
+                print(f"  [Gemini retry {attempt + 1}/{retries - 1} in {delay:.0f}s] {last_msg[:140]}", flush=True)
+                time.sleep(delay)
+    hint = _model_hint() if _is_model_missing(last_msg) else ""
+    raise RuntimeError(f"Gemini call failed ({type(last_exc).__name__}) on all models {models}: {last_msg[:400]}{hint}") from last_exc
 
 
 def _strip_fences(text: str) -> str:
