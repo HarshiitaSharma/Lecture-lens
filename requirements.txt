@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn[standard]
 python-multipart
@@ -10,4 +9,3 @@ requests
 python-docx
 faster-whisper
 numpy
-  
