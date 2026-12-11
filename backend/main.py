@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
-from . import audio, llm, transcribe
+from . import audio, llm, transcribe, youtube
 
 app = FastAPI(title="Lecture AI")
 UPLOAD_DIR = Path("uploads")
@@ -75,6 +75,20 @@ def job_status(job_id: str):
     if job_id not in JOBS:
         raise HTTPException(404, "Unknown job.")
     return JOBS[job_id]
+
+
+class LinkIn(BaseModel):
+    url: str
+
+
+@app.post("/youtube")
+def from_youtube(body: LinkIn):
+    try:
+        return {"transcript": youtube.transcript(body.url)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except RuntimeError as e:
+        raise HTTPException(502, f"{e} Check that the video is public.")
 
 
 @app.post("/summary")
