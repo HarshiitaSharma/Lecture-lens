@@ -95,7 +95,7 @@ def _is_model_missing(msg: str) -> bool:
     return "404" in u or "NOT_FOUND" in u or "NO LONGER AVAILABLE" in u
 
 
-def _generate(prompt: str, schema=None, retries: int | None = None):
+def _generate(prompt: str, schema=None, retries: int | None = None, **extra):
     """Call Gemini. Retries transient errors (429/5xx) with back-off; if a model stays overloaded or is
     retired, moves on to the next model in FALLBACK_MODELS (each model gets its own retry budget)."""
     global MODEL
@@ -103,6 +103,7 @@ def _generate(prompt: str, schema=None, retries: int | None = None):
     kwargs = {"temperature": 0.3, "max_output_tokens": MAX_OUT}
     if schema is not None:
         kwargs.update(response_mime_type="application/json", response_schema=schema)
+    kwargs.update(extra)
     config = types.GenerateContentConfig(**kwargs)
     models = [MODEL] + [m for m in FALLBACK_MODELS if m != MODEL]
     last_msg, last_exc = "", None
