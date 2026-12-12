@@ -12,7 +12,7 @@ def render_hero() -> None:
       <h1>Turn any lecture into study notes</h1>
       <p>Upload a recording and get a transcript, a clear summary, key concepts and a practice quiz.</p>
       <div class="ll-chips">
-        {chip("MP4", "white")}{chip("MP3", "white")}{chip("WAV", "white")}{chip("M4A", "white")}{chip("up to 15 minutes", "peach")}
+        {chip("MP4", "white")}{chip("MP3", "white")}{chip("WAV", "white")}{chip("M4A", "white")}{chip("YouTube link", "white")}{chip("up to 60 minutes", "peach")}
       </div>
     </div>
     """)
@@ -36,7 +36,7 @@ def render_input(ss) -> None:
     """Upload box + paste option. Sets ss.transcript."""
     up = st.file_uploader("Upload a lecture", label_visibility="collapsed",
                           type=["mp4", "mkv", "webm", "mp3", "wav", "m4a"],
-                          help="MP4, MKV, WEBM, MP3, WAV or M4A, up to 15 minutes")
+                          help="MP4, MKV, WEBM, MP3, WAV or M4A, up to 60 minutes")
     if up and st.button("Upload and transcribe", type="primary"):
         api.reset_results(ss)
         try:
@@ -45,6 +45,17 @@ def render_input(ss) -> None:
             st.rerun()
         except Exception as e:
             st.error(f"Transcription failed: {e}")
+
+    link = st.text_input("Or add a YouTube link", placeholder="https://www.youtube.com/watch?v=...",
+                         help="Public videos only. The first 60 minutes are transcribed.")
+    if st.button("Transcribe link") and link.strip():
+        api.reset_results(ss)
+        try:
+            with st.spinner("Transcribing the video. This can take a few minutes..."):
+                ss.transcript = api.post("/youtube", json={"url": link.strip()}, timeout=1500)["transcript"]
+            st.rerun()
+        except Exception as e:
+            st.error(f"Could not transcribe the link: {e}")
 
     with st.expander("Or paste a transcript instead (for testing)"):
         pasted = st.text_area("Transcript with [HH:MM:SS] lines", height=150, label_visibility="collapsed",
