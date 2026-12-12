@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 ALLOWED_EXT = {".mp4", ".mkv", ".webm", ".mp3", ".wav", ".m4a"}
-MAX_SECONDS = 15 * 60  # MVP limit; show a clear error above this
+MAX_SECONDS = 60 * 60  # upper limit; show a clear error above this
 
 
 def probe_duration(path: Path) -> float:
@@ -22,3 +22,4 @@ def extract_audio(src: Path, dst: Path) -> Path:
         capture_output=True, check=True,
     )
     return dst
+
