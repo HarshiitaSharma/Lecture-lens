@@ -80,7 +80,7 @@ def transcribe_upload(up):
     post(f"/transcribe/{info['job_id']}")
     bar = st.progress(0.0, text="Transcribing...")
     start = time.time()
-    while time.time() - start < 20 * 60:
+    while time.time() - start < 90 * 60:
         job = requests.get(f"{base}/jobs/{info['job_id']}", timeout=30).json()
         if job["status"] == "done":
             bar.progress(1.0, text="Done")
