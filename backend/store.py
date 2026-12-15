@@ -77,3 +77,12 @@ def history_save(code: str, hid: str | None, title: str, data: dict) -> str:
 def history_delete(code: str, hid: str) -> None:
     with closing(_db()) as c, c:
         c.execute("DELETE FROM history WHERE id=? AND owner=?", (hid, _owner(code)))
+
+
+def history_rename(code: str, hid: str, title: str) -> None:
+    """Change a saved lecture's title. Leaves `updated` alone so the list order does not change."""
+    title = (title or "").strip()[:120]
+    if not title:
+        raise ValueError("The name cannot be empty.")
+    with closing(_db()) as c, c:
+        c.execute("UPDATE history SET title=? WHERE id=? AND owner=?", (title, hid, _owner(code)))
