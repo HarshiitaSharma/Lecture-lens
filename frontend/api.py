@@ -62,8 +62,13 @@ def backend_url() -> str:
     return os.getenv("BACKEND_URL") or start_embedded_backend()
 
 
-def post(path, **kw):
-    r = requests.post(f"{backend_url()}{path}", timeout=kw.pop("timeout", 300), **kw)
+LANGS = {"English": "en", "Hindi": "hi", "Punjabi": "pa", "Urdu": "ur", "Bengali": "bn", "Tamil": "ta",
+         "Telugu": "te", "Marathi": "mr", "Gujarati": "gu", "Spanish": "es", "French": "fr", "German": "de",
+         "Auto-detect": "auto"}
+
+
+def post(path, method="POST", **kw):
+    r = requests.request(method, f"{backend_url()}{path}", timeout=kw.pop("timeout", 300), **kw)
     if not r.ok:
         try:
             msg = r.json().get("detail", r.text)
@@ -73,11 +78,11 @@ def post(path, **kw):
     return r.json()
 
 
-def transcribe_upload(up):
+def transcribe_upload(up, language="en"):
     """Upload a file, run Whisper on the backend and poll until done. Returns the transcript text."""
     base = backend_url()
     info = post("/upload", files={"file": (up.name, up.getvalue())})
-    post(f"/transcribe/{info['job_id']}")
+    post(f"/transcribe/{info['job_id']}", params={"language": language})
     bar = st.progress(0.0, text="Transcribing...")
     start = time.time()
     while time.time() - start < 90 * 60:
@@ -98,6 +103,12 @@ def init_state(ss) -> None:
         ss.setdefault(k, None)
     ss.setdefault("quiz_ver", 0)          # bumped to reset the quiz answers
     ss.setdefault("quiz_checked", False)  # True after "Check answers"
+    ss.setdefault("source", "")           # where the transcript came from (file name, link, ...)
+    ss.setdefault("history_id", None)     # id of the saved lecture, if any
+    ss.setdefault("lecture_lang", "English")
+    ss.setdefault("notes_lang", "English")
+    if "owner" not in ss:                 # personal code, kept in the page address so a refresh keeps it
+        ss.owner = str(st.query_params.get("u", "")).strip()
 
 
 def reset_results(ss) -> None:
@@ -105,3 +116,21 @@ def reset_results(ss) -> None:
     ss.summary = ss.concepts = ss.quiz = None
     ss.quiz_ver += 1
     ss.quiz_checked = False
+    ss.history_id = None
+
+
+def set_transcript(ss, text: str, source: str) -> None:
+    ss.transcript, ss.source = text, source
+    save_history(ss)
+
+
+def save_history(ss) -> None:
+    """Store the current lecture under the user's code. Never breaks the app if saving fails."""
+    if len(ss.owner) < 3 or not ss.transcript:
+        return
+    data = {k: ss.get(k) for k in ("transcript", "summary", "concepts", "quiz", "source", "lecture_lang", "notes_lang")}
+    try:
+        ss.history_id = post("/history", json={"owner": ss.owner, "id": ss.history_id,
+                                               "title": ss.source or "Lecture", "data": data})["id"]
+    except Exception as e:
+        print("History save skipped:", e)
