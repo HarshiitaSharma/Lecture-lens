@@ -167,3 +167,14 @@ def history_save(body: HistoryIn):
 def history_delete(hid: str, owner: str):
     _owner_checked(store.history_delete, owner, hid)
     return {"ok": True}
+
+
+class RenameIn(BaseModel):
+    owner: str
+    title: str
+
+
+@app.patch("/history/{hid}")
+def history_rename(hid: str, body: RenameIn):
+    _owner_checked(store.history_rename, body.owner, hid, body.title)
+    return {"ok": True}
