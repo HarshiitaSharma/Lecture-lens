@@ -41,3 +41,10 @@ Rules:
 TRANSCRIPT:
 {transcript}
 """
+
+
+def lang_note(lang: str = "English") -> str:
+    """Appended to every prompt. Also makes Gemini translate when the lecture is in another language."""
+    return (f"\n\nWrite all of your output in {lang} (translate if the transcript is in another language). "
+            "Keep timestamps as digits in the form HH:MM:SS, keep the difficulty value exactly Easy, Medium or Hard, "
+            "and keep any JSON field names unchanged.")
