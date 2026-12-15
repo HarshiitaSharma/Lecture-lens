@@ -54,14 +54,15 @@ def group(segs, window: float = 30.0) -> list[str]:
     return lines
 
 
-def transcribe_file(path, progress=None):
+def transcribe_file(path, progress=None, language=None):
     """Returns (lines, segments). progress(p) is called with p in 0..1 as segments arrive."""
     audio = load_wav(path)
+    language = language or LANGUAGE
     total = len(audio) / 16000
     with _one_at_a_time:
         segments, _ = get_model().transcribe(
             audio, beam_size=5, vad_filter=True,
-            language=None if LANGUAGE == "auto" else LANGUAGE)
+            language=None if language == "auto" else language)
         segs = []
         for s in segments:                      # the generator does the real work
             segs.append((s.start, s.end, s.text.strip()))
