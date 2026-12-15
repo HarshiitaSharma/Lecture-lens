@@ -1,110 +1,67 @@
-# Lecture - lens: AI-Lecture-Video-Summarisation-Platform
-**An AI-powered learning assistant that transforms lecture recordings into structured, easy-to-understand learning material.**
+# Lecture Lens – AI-Powered Lecture Summarisation Platform
 
-<p align="center">
+**Turn lecture recordings into structured study material with AI.**
 
-  **Neural Networks and Deep Learning Lab | Mini AI Product Development Project**
+Lecture Lens is an AI-powered learning assistant that transforms lecture recordings into structured, easy-to-understand learning resources. It combines automatic speech recognition and generative AI to help students convert lengthy lectures into transcripts, summaries, key concepts and interactive practice quizzes.
 
-</p>
+Instead of manually revisiting hours of recorded lectures, students can generate and review their study material through a single platform.
 
-## Team Members
+## Features
 
-| Name | University Roll Number |
-|---|---|
-| Harshita Sharma | MCO23378 |
-| Diksha | MCO23376 |
+- **Lecture Upload:** Upload lecture recordings in MP4, MKV, WEBM, MP3, WAV and M4A formats (up to 60 minutes).
+- **YouTube Transcription:** Generate timestamped transcripts directly from public YouTube lecture videos.
+- **Multilingual Speech Recognition:** Transcribe lectures in English, Hindi, Punjabi, Urdu, Bengali, Tamil and other supported languages.
+- **AI-Powered Summarisation:** Generate structured lecture summaries using Google Gemini.
+- **Key Concept Extraction:** Identify important concepts, definitions and their corresponding timestamps.
+- **Automatic Quiz Generation:** Generate multiple-choice questions with four options, difficulty levels, correct answers and explanations.
+- **Interactive Quiz:** Attempt questions, check answers, view explanations and track your score.
+- **Study Material Export:** Download generated notes in Word (.docx), PDF and Markdown formats.
+- **Lecture History:** Save, revisit and manage previously generated lecture materials.
 
-**Project Category:** Multimodal and Generative AI Applications  
-**Project Number:** 32
+## How It Works
 
----
+Lecture Lens follows a modular processing pipeline combining speech recognition, natural language processing and generative AI.
 
-## 1. Project Overview
+1. **Input:** Upload a lecture recording, provide a public YouTube link or paste an existing transcript.
+2. **Audio Processing:** FFmpeg extracts audio and converts it into 16 kHz mono WAV format.
+3. **Speech Recognition:** Faster-Whisper generates timestamped transcripts from uploaded recordings.
+4. **Transcript Processing:** The transcript is validated and processed for downstream AI tasks.
+5. **AI Processing:** Google Gemini generates summaries, extracts key concepts and creates practice questions.
+6. **Learning Interface:** The Streamlit frontend presents the generated resources through separate interactive sections.
+7. **Export:** Students can download their study material for offline revision.
 
-Lecture AI is an AI-powered lecture video summarisation platform designed to simplify the process of learning from lengthy academic lectures.
-
-Students often spend considerable time revisiting recorded lectures, identifying important concepts, preparing notes and creating practice questions. Lecture AI aims to automate these tasks through speech recognition, natural language processing and generative AI.
-
-The platform accepts lecture videos or permitted audio recordings, extracts their audio content, generates a transcript and processes the lecture using AI models to produce structured learning resources.
-
-The objective is to provide students with a single platform for lecture transcription, summarisation, concept extraction and knowledge assessment.
-
-## 2. Key Features
-
-The planned application includes the following capabilities:
-
-### 2.1 Lecture Upload and Audio Processing
-- Upload lecture recordings in supported video and audio formats.
-- Validate file types and recording duration.
-- Extract audio using FFmpeg.
-- Convert audio into a standard 16 kHz mono WAV format.
-
-### 2.2 Automatic Speech Recognition
-- Generate text transcripts from lecture recordings using Whisper.
-- Preserve timestamps for individual transcript segments.
-- Display the generated transcript in a readable format.
-
-### 2.3 AI-Powered Lecture Summarisation
-- Generate concise summaries of lengthy lectures.
-- Organise content into structured sections.
-- Identify important explanations and key takeaways.
-- Support chunk-based summarisation for longer transcripts.
-
-### 2.4 Key Concept Extraction
-- Identify important concepts discussed during lectures.
-- Generate concise definitions based on lecture content.
-- Associate extracted concepts with their corresponding timestamps.
-
-### 2.5 Automatic Quiz Generation
-- Generate multiple-choice questions from lecture transcripts.
-- Provide four answer options per question.
-- Include correct answers and explanations.
-- Categorise questions by difficulty level.
-- Ground generated questions in the lecture content.
-
-### 2.6 Learning Material Export
-- Provide structured lecture notes.
-- Support downloading generated study material.
-
-*Features are being implemented incrementally. Refer to the development status below.*
-
----
-
-## 3. System Architecture
-
-The application follows a modular architecture consisting of video processing, speech recognition, AI processing, backend services and a web-based frontend.
-
-### Processing Workflow
-
-1. **Input:** The student uploads a lecture video or audio recording.
-2. **Audio Extraction:** FFmpeg extracts and converts the audio.
-3. **Speech Recognition:** Whisper converts speech into timestamped text.
-4. **Transcript Processing:** The transcript is cleaned and divided into manageable chunks.
-5. **AI Processing:** Gemini processes the transcript to generate summaries, concepts and quiz questions.
-6. **Output:** The application presents the generated learning resources through an interactive dashboard.
-
-### Architecture Diagram
+### Architecture
 
 ```mermaid
 flowchart TD
-    A[Lecture Video / Audio Upload] --> B[File Validation]
-    B --> C[FFmpeg Audio Extraction]
-    C --> D[Whisper Speech Recognition]
-    D --> E[Timestamped Transcript]
-    E --> F[Transcript Chunking]
-    F --> G[Gemini AI Processing]
-    G --> H[Lecture Summary]
-    G --> I[Key Concept Extraction]
-    G --> J[Quiz Generation]
-    H --> K[Streamlit Dashboard]
-    I --> K
-    J --> K
-    K --> L[Learning Resources]
+    A[Lecture Input] --> B{Input Type}
+    B --> C[Video / Audio Upload]
+    B --> D[YouTube Link]
+    B --> E[Paste Transcript]
+
+    C --> F[FFmpeg Audio Extraction]
+    F --> G[Faster-Whisper]
+    D --> H[Gemini Video Transcription]
+    E --> I[Transcript]
+    G --> I
+    H --> I
+
+    I --> J[Transcript Processing]
+    J --> K[Google Gemini]
+
+    K --> L[Lecture Summary]
+    K --> M[Key Concepts]
+    K --> N[Quiz Generation]
+
+    L --> O[Streamlit Dashboard]
+    M --> O
+    N --> O
+
+    O --> P[Interactive Learning]
+    O --> Q[DOCX / PDF / Markdown Export]
 ```
 
----
-
-## 4. Technology Stack
+## Technology Stack
 
 | Component | Technology |
 |---|---|
@@ -114,99 +71,107 @@ flowchart TD
 | Speech Recognition | Faster-Whisper |
 | Generative AI | Google Gemini API |
 | Audio Processing | FFmpeg |
-| NLP Processing | Python, LLM-based processing |
 | Data Validation | Pydantic |
 | API Communication | REST API |
-| Development Environment | Google Colab |
-| Version Control | Git and GitHub |
-| Deployment | Cloud hosting platform |
+| Data Storage | SQLite |
+| Document Export | python-docx, FPDF2 |
+| Numerical Processing | NumPy |
+| Deployment | Streamlit Community Cloud |
 
----
-
-## 5. Project Structure
+## Project Structure
 
 ```text
-AI-Lecture-Summarisation/
+Lecture-lens/
 │
 ├── backend/
-│   ├── __init__.py
 │   ├── main.py
 │   ├── audio.py
+│   ├── transcribe.py
+│   ├── youtube.py
 │   ├── llm.py
 │   ├── prompts.py
-│   └── chunking.py
+│   ├── chunking.py
+│   ├── store.py
+│   └── export.py
 │
 ├── frontend/
-│   └── app.py
+│   ├── app.py
+│   ├── api.py
+│   ├── theme.py
+│   ├── views_input.py
+│   ├── views_study.py
+│   └── views_history.py
 │
 ├── data/
 │   └── sample_transcript.txt
 │
-├── eval/
-│
-├── scripts/
-│   └── test_llm.py
+├── docs/
+│   ├── architecture.png
+│   ├── CHANGES.md
+│   ├── REPORT_OUTLINE.md
+│   └── WORK_PLAN.md
 │
 ├── notebooks/
-│   ├── harshita_day1.ipynb
-│   └── diksha_day1.ipynb
+│   ├── 01_whisper_evaluation.ipynb
+│   ├── 02_summary_quiz_evaluation.ipynb
+│   └── 03_backend_test_and_deploy.ipynb
 │
+├── scripts/
+│   ├── check_repo.py
+│   └── test_llm.py
+│
+├── .streamlit/
 ├── requirements.txt
+├── packages.txt
+├── Dockerfile
+├── start.sh
 ├── .env.example
-├── .gitignore
 └── README.md
 ```
 
----
-
-## 6. Installation and Setup
+## Installation and Setup
 
 ### Prerequisites
 
-- Python 3.10 or later
+- Python 3.10+
 - FFmpeg
 - Git
 - Google Gemini API key
 
-### Step 1: Clone the repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/AI-Lecture-Summarisation.git
-
-cd AI-Lecture-Summarisation
+git clone https://github.com/YOUR-USERNAME/Lecture-lens.git
+cd Lecture-lens
 ```
 
-Replace `YOUR-USERNAME` with the GitHub repository owner's username.
-
-### Step 2: Create a virtual environment
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate it:
 
-**Windows:**
-
+**Windows**
 ```bash
 .venv\Scripts\activate
 ```
 
-**Linux / macOS:**
-
+**Linux / macOS**
 ```bash
 source .venv/bin/activate
 ```
 
-### Step 3: Install dependencies
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Install FFmpeg
+### 4. Install FFmpeg
 
-FFmpeg must be installed and accessible through the system PATH.
+Install FFmpeg and ensure it is accessible through your system PATH.
 
 Verify installation:
 
@@ -214,208 +179,154 @@ Verify installation:
 ffmpeg -version
 ```
 
-### Step 5: Configure Gemini API
+### 5. Configure environment variables
 
-Create a `.env` file in the project root.
+Create a `.env` file in the project root using `.env.example`.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-2.5-flash
 BACKEND_URL=http://localhost:8000
 ```
 
-Use a Gemini model currently available to your API account. Never upload the actual `.env` file to GitHub.
+Use a Gemini model currently supported by your API key. Never commit your actual API key to GitHub.
 
-### Step 6: Start the backend
+### 6. Run the application
 
-```bash
-uvicorn backend.main:app --reload
-```
-
-Backend API:
-
-```text
-http://localhost:8000
-```
-
-Interactive API documentation:
-
-```text
-http://localhost:8000/docs
-```
-
-### Step 7: Start the frontend
-
-Open another terminal:
+Start the Streamlit application:
 
 ```bash
 streamlit run frontend/app.py
 ```
 
-The application will be accessible at:
+The application automatically starts the FastAPI backend if one is not already running.
+
+Open:
 
 ```text
 http://localhost:8501
 ```
 
----
+### Optional: Run the backend separately
 
-## 7. API Endpoints
+For independent backend development, open another terminal:
 
-The backend uses FastAPI to expose the following endpoints.
+```bash
+uvicorn backend.main:app --reload
+```
 
-| Method | Endpoint | Purpose |
+API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+## API Endpoints
+
+The FastAPI backend provides the following endpoints:
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Check backend availability |
-| POST | `/upload` | Upload and validate lecture media and extract audio |
+| GET | `/health` | Check backend status |
+| POST | `/upload` | Upload and validate lecture media |
+| POST | `/transcribe/{job_id}` | Start background transcription |
+| GET | `/jobs/{job_id}` | Check transcription progress |
+| POST | `/youtube` | Generate a YouTube transcript |
 | POST | `/summary` | Generate lecture summaries |
 | POST | `/concepts` | Extract key concepts |
-| POST | `/quiz` | Generate multiple-choice questions |
+| POST | `/quiz` | Generate practice questions |
+| GET | `/history` | Retrieve saved lectures |
+| POST | `/history` | Save lecture material |
+| GET | `/history/{hid}` | Retrieve a saved lecture |
+| DELETE | `/history/{hid}` | Delete a saved lecture |
 
-### API Documentation
+Interactive API documentation is available at `/docs`.
 
-FastAPI automatically provides interactive API documentation through Swagger UI at `/docs`.
+## AI Processing Methodology
 
-**Note:** Automatic Whisper transcription will be integrated into the upload workflow in a subsequent development phase.
+**1. Speech Recognition**
 
----
+Faster-Whisper converts uploaded lecture recordings into timestamped text. Audio is processed using VAD filtering and configurable Whisper models.
 
-## 8. AI Processing Methodology
+For YouTube videos, Gemini processes the public video directly and generates timestamped transcripts without downloading the video.
 
-### Speech Recognition
+**2. Transcript Chunking**
 
-Whisper will be used to convert lecture audio into text while retaining timestamp information.
+Long transcripts are divided into manageable sections using fixed-size chunking to support processing within model context limits.
 
-### Transcript Chunking
+**3. Lecture Summarisation**
 
-Long transcripts are divided into smaller sections to manage input length and support structured summarisation.
+Two approaches are supported:
 
-The initial implementation uses fixed-size chunking, with topic-based segmentation planned for further experimentation.
+- Single-pass summarisation for shorter transcripts.
+- Chunk-based map-reduce summarisation for longer transcripts.
 
-### Summarisation
+The automatic mode selects the approach based on transcript length.
 
-Two summarisation approaches will be investigated:
+**4. Key Concept Extraction**
 
-- **Single-Pass Summarisation:** Processes the complete transcript in one model request.
-- **Chunk-Based Summarisation:** Summarises individual transcript sections and combines their outputs into a consolidated summary.
+Gemini identifies important concepts and generates concise definitions with corresponding timestamps.
 
-### Concept Extraction
+**5. Quiz Generation**
 
-Gemini identifies important concepts, generates transcript-grounded definitions and associates them with relevant timestamps.
+Structured MCQs are generated using Pydantic response schemas. Each question includes four options, one correct answer, an explanation and a difficulty label.
 
-### Quiz Generation
+## Evaluation
 
-Gemini generates structured MCQs using Pydantic response schemas to validate the output format.
+The project includes dedicated evaluation notebooks:
 
-Questions are designed to have four options, one correct answer, an explanation and a difficulty label.
-
----
-
-## 9. Testing and Evaluation
-
-The project will be evaluated using quantitative and qualitative experiments.
-
-| Component | Evaluation Method |
+| Notebook | Focus |
 |---|---|
-| Speech Recognition | Word Error Rate (WER) and processing time |
-| Summarisation | ROUGE, BERTScore and human evaluation |
-| Concept Extraction | Precision@K and manual relevance assessment |
-| Quiz Generation | JSON validity, answer correctness and transcript grounding |
-| Application | Functional testing and error handling |
+| `01_whisper_evaluation.ipynb` | Speech recognition evaluation |
+| `02_summary_quiz_evaluation.ipynb` | Summary and quiz evaluation |
+| `03_backend_test_and_deploy.ipynb` | Backend testing and deployment |
 
-### Planned Experimental Comparisons
+Evaluation focuses on:
 
-1. Whisper tiny vs. base vs. small.
-2. Single-pass vs. chunk-based summarisation.
-3. Fixed-size vs. topic-based transcript segmentation.
+- Word Error Rate (WER) for transcription.
+- ROUGE and BERTScore for summarisation.
+- Relevance and accuracy of extracted concepts.
+- Quiz answer correctness and transcript grounding.
+- Functional testing of the application.
 
-Evaluation will use permitted lecture recordings and manually prepared reference material.
+## Deployment
 
-Results will be reported after experiments are completed. No performance figures are assumed in advance.
+The application is configured for deployment on **Streamlit Community Cloud**.
 
----
+Deployment steps:
 
-## 10. Development Status
+1. Push the project repository to GitHub.
+2. Connect the repository to Streamlit Community Cloud.
+3. Set `frontend/app.py` as the application entry point.
+4. Add the required Gemini API credentials under App Settings → Secrets.
+5. Deploy the application.
 
-The project is being developed incrementally.
+Example Streamlit secrets:
 
-| Component | Status |
-|---|---|
-| Project structure | Initialised |
-| FastAPI backend | Initial implementation |
-| Streamlit frontend | Initial implementation |
-| Video/audio upload validation | Initial implementation |
-| FFmpeg audio extraction | Initial implementation |
-| Gemini API integration | Initial implementation; testing required |
-| Fixed-size transcript chunking | Initial implementation |
-| AI summarisation | Initial implementation; testing required |
-| Key concept extraction | Initial implementation; testing required |
-| Quiz generation | Initial implementation; testing required |
-| Whisper integration | Planned |
-| Timestamped transcription | Planned |
-| Downloadable learning notes | Planned |
-| Evaluation experiments | Planned |
-| Cloud deployment | Planned |
+```toml
+GEMINI_API_KEY = "your_gemini_api_key"
+GEMINI_MODEL = "gemini-2.5-flash"
+WHISPER_MODEL = "base"
+```
 
----
+FFmpeg is installed through `packages.txt`.
 
-## 11. Future Enhancements
+## Future Scope
 
-Potential extensions include:
+- Improved topic-based transcript segmentation.
+- More advanced lecture understanding and context retention.
+- Customisable quiz difficulty and question types.
+- Flashcard generation and spaced-repetition learning.
+- Improved multilingual transcription and summarisation.
+- More comprehensive evaluation of generated learning resources.
 
-- Lecture-based question-answering using Retrieval-Augmented Generation (RAG).
-- Timestamp-based navigation within lecture recordings.
-- Topic-wise revision notes.
-- Difficulty-based personalised quizzes.
-- Downloadable PDF and DOCX study material.
-- Support for multilingual lectures.
-- Improved topic detection and transcript segmentation.
+## Contributors
 
-These features will be considered after the core application is stable.
+- **Harshita Sharma**
+- **Diksha**
+
+Developed as part of the Neural Networks and Deep Learning Lab – Mini AI Product Development Project.
 
 ---
 
-## 12. Responsible AI and Data Privacy
-
-- Only public, appropriately licensed or explicitly authorised lecture recordings will be processed.
-- API keys and credentials will be stored securely using environment variables or platform secrets.
-- Uploaded recordings and transcripts will not be committed to the public repository.
-- AI-generated summaries and questions may contain errors and should be checked against the original lecture.
-- The system is intended as an educational assistance tool and does not replace the original lecture material.
-
----
-
-## 13. Team Contributions
-
-| Team Member | Primary Responsibilities |
-|---|---|
-| Harshita Sharma | Video processing, audio extraction, Whisper integration, transcription pipeline and backend development |
-| Diksha | Gemini integration, summarisation, key concept extraction, quiz generation and frontend development |
-
-Both members will contribute to integration, testing, evaluation, deployment and documentation.
-
----
-
-## 14. Project Information
-
-**Project Title:** AI Lecture Video Summarisation Platform
-
-**Course:** Neural Networks and Deep Learning Lab
-
-**Project Type:** Multimodal and Generative AI Application
-
-**Institution:** Chandigarh College of Engineering and Technology, Panjab University
-
-**Academic Session:** 2026
-
-**Repository:** [GitHub Repository](https://github.com/YOUR-USERNAME/AI-Lecture-Summarisation)
-
-**Live Application:** To be added after deployment.
-
----
-
-## Acknowledgement
-
-This project is developed as part of the Neural Networks and Deep Learning Laboratory mini AI product development assignment. It explores the practical application of speech recognition, natural language processing and generative AI in educational technology.
-
-**Built by Harshita Sharma and Diksha.**
+**Lecture Lens – Making lecture revision smarter, structured and more accessible.**
