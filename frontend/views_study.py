@@ -36,9 +36,11 @@ def render_generate(ss) -> None:
         try:
             for label, attr, path, field in steps:
                 st.write(label)
-                setattr(ss, attr, api.post(path, json={"transcript": ss.transcript})[field])
+                setattr(ss, attr, api.post(path, json={"transcript": ss.transcript},
+                                           params={"lang": ss.notes_lang, "fresh": again})[field])
             ss.quiz_ver += 1
             ss.quiz_checked = False
+            api.save_history(ss)
             status.update(label="Study material ready", state="complete", expanded=False)
             done = True
         except Exception as e:
@@ -74,9 +76,21 @@ def render_summary(ss) -> None:
         return empty_state("Your summary will appear here once you generate study material.")
     with st.container(key="summary_card"):
         st.markdown(ss.summary)
+    from backend import export
+    title = ss.source or "Lecture notes"
+    c1, c2, c3 = st.columns(3)
+    c1.download_button("Download Word (.docx)", export.docx_bytes(title, ss.summary, ss.concepts, ss.quiz),
+                       file_name="lecture_notes.docx", use_container_width=True,
+                       mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    try:
+        c2.download_button("Download PDF", export.pdf_bytes(title, ss.summary, ss.concepts, ss.quiz),
+                           file_name="lecture_notes.pdf", mime="application/pdf", use_container_width=True)
+    except ValueError:
+        c2.button("PDF (Latin scripts only)", disabled=True, use_container_width=True,
+                  help="PDF export cannot draw this language. Use the Word file.")
     notes = f"# Lecture notes\n\n{ss.summary}\n\n## Key concepts\n" + "\n".join(
         f"- **{c['term']}** ({c['timestamp']}): {c['definition']}" for c in (ss.concepts or []))
-    st.download_button("Download notes (.md)", notes, file_name="lecture_notes.md")
+    c3.download_button("Download Markdown", notes, file_name="lecture_notes.md", use_container_width=True)
 
 
 # ---------- key concepts ----------
