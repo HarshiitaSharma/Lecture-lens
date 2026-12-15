@@ -34,13 +34,21 @@ def render_steps(ss) -> None:
 
 def render_input(ss) -> None:
     """Upload box + paste option. Sets ss.transcript."""
+    c1, c2 = st.columns(2)
+    c1.selectbox("Lecture language", list(api.LANGS), key="lecture_lang",
+                 help="The language spoken in an uploaded recording. YouTube links detect it automatically.")
+    c2.selectbox("Write notes in", [x for x in api.LANGS if x != "Auto-detect"], key="notes_lang",
+                 help="Summary, key concepts and quiz are written in this language, translated if needed.")
+    if ss.lecture_lang not in ("English", "Auto-detect"):
+        st.caption("Tip: Whisper's small model understands Hindi, Punjabi and other languages much better than "
+                   "base. Set WHISPER_MODEL=small in your secrets.")
     up = st.file_uploader("Upload a lecture", label_visibility="collapsed",
                           type=["mp4", "mkv", "webm", "mp3", "wav", "m4a"],
                           help="MP4, MKV, WEBM, MP3, WAV or M4A, up to 60 minutes")
     if up and st.button("Upload and transcribe", type="primary"):
         api.reset_results(ss)
         try:
-            ss.transcript = api.transcribe_upload(up)
+            api.set_transcript(ss, api.transcribe_upload(up, api.LANGS[ss.lecture_lang]), up.name)
             st.toast("Transcript ready")
             st.rerun()
         except Exception as e:
@@ -52,7 +60,8 @@ def render_input(ss) -> None:
         api.reset_results(ss)
         try:
             with st.spinner("Transcribing the video. This can take a few minutes..."):
-                ss.transcript = api.post("/youtube", json={"url": link.strip()}, timeout=1500)["transcript"]
+                text = api.post("/youtube", json={"url": link.strip()}, timeout=1500)["transcript"]
+            api.set_transcript(ss, text, "YouTube: " + link.strip())
             st.rerun()
         except Exception as e:
             st.error(f"Could not transcribe the link: {e}")
@@ -62,7 +71,7 @@ def render_input(ss) -> None:
                               placeholder="[00:00:05] Today we will study how neural networks learn...")
         if st.button("Use pasted transcript") and pasted.strip():
             api.reset_results(ss)
-            ss.transcript = pasted.strip()
+            api.set_transcript(ss, pasted.strip(), "Pasted transcript")
             st.rerun()
 
 
