@@ -10,6 +10,7 @@ import streamlit as st
 
 import api                      # first: loads secrets into the environment before the backend is imported
 import theme
+import views_history
 import views_input
 import views_study
 
@@ -18,6 +19,7 @@ theme.inject()
 api.init_state(st.session_state)
 ss = st.session_state
 
+views_history.render_sidebar(ss)   # before the language selectors so opening a lecture can set them
 views_input.render_hero()
 views_input.render_steps(ss)
 views_input.render_input(ss)
