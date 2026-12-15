@@ -141,7 +141,7 @@ Lecture-lens/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/Lecture-lens.git
+git clone https://github.com/HarshiitaSharma/Lecture-lens.git
 cd Lecture-lens
 ```
 
