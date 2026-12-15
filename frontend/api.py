@@ -105,6 +105,7 @@ def init_state(ss) -> None:
     ss.setdefault("quiz_checked", False)  # True after "Check answers"
     ss.setdefault("source", "")           # where the transcript came from (file name, link, ...)
     ss.setdefault("history_id", None)     # id of the saved lecture, if any
+    ss.setdefault("title", "")            # custom name chosen by the user (overrides the source in history)
     ss.setdefault("lecture_lang", "English")
     ss.setdefault("notes_lang", "English")
     if "owner" not in ss:                 # personal code, kept in the page address so a refresh keeps it
@@ -117,6 +118,7 @@ def reset_results(ss) -> None:
     ss.quiz_ver += 1
     ss.quiz_checked = False
     ss.history_id = None
+    ss.title = ""
 
 
 def set_transcript(ss, text: str, source: str) -> None:
@@ -131,6 +133,6 @@ def save_history(ss) -> None:
     data = {k: ss.get(k) for k in ("transcript", "summary", "concepts", "quiz", "source", "lecture_lang", "notes_lang")}
     try:
         ss.history_id = post("/history", json={"owner": ss.owner, "id": ss.history_id,
-                                               "title": ss.source or "Lecture", "data": data})["id"]
+                                               "title": ss.title or ss.source or "Lecture", "data": data})["id"]
     except Exception as e:
         print("History save skipped:", e)
