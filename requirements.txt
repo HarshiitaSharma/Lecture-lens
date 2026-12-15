@@ -9,3 +9,4 @@ requests
 python-docx
 faster-whisper
 numpy
+fpdf2
