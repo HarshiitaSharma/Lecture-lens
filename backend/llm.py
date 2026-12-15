@@ -168,33 +168,34 @@ def ping() -> str:
 
 
 # ---------- summaries ----------
-def summarise_chunked(transcript: str) -> str:
+def summarise_chunked(transcript: str, lang: str = "English") -> str:
     """Map-reduce summary: summarise each chunk (3 in parallel), then combine."""
     transcript = _check_transcript(transcript)
     chunks = fixed_chunks(transcript)
+    note = prompts.lang_note(lang)
     with ThreadPoolExecutor(max_workers=3) as ex:
-        parts = list(ex.map(lambda c: _generate(prompts.CHUNK_SUMMARY.format(chunk=c)).text, chunks))
-    return _generate(prompts.COMBINE_SUMMARY.format(parts="\n\n".join(parts))).text
+        parts = list(ex.map(lambda c: _generate(prompts.CHUNK_SUMMARY.format(chunk=c) + note).text, chunks))
+    return _generate(prompts.COMBINE_SUMMARY.format(parts="\n\n".join(parts)) + note).text
 
 
-def summarise_single_pass(transcript: str) -> str:
+def summarise_single_pass(transcript: str, lang: str = "English") -> str:
     transcript = _check_transcript(transcript)
-    return _generate(prompts.SINGLE_PASS_SUMMARY.format(transcript=transcript)).text
+    return _generate(prompts.SINGLE_PASS_SUMMARY.format(transcript=transcript) + prompts.lang_note(lang)).text
 
 
-def summarise(transcript: str, mode: str = "auto") -> str:
+def summarise(transcript: str, mode: str = "auto", lang: str = "English") -> str:
     """auto: single pass up to SINGLE_PASS_MAX_WORDS words (it scored higher for accuracy and conciseness in
     our evaluation), chunked map-reduce for longer transcripts."""
     transcript = _check_transcript(transcript)
     if mode == "chunked" or (mode == "auto" and len(transcript.split()) > SINGLE_PASS_MAX_WORDS):
-        return summarise_chunked(transcript)
-    return summarise_single_pass(transcript)
+        return summarise_chunked(transcript, lang)
+    return summarise_single_pass(transcript, lang)
 
 
 # ---------- concepts and quiz ----------
-def extract_concepts(transcript: str) -> list[dict]:
+def extract_concepts(transcript: str, lang: str = "English") -> list[dict]:
     transcript = _check_transcript(transcript)
-    obj = _structured(prompts.CONCEPTS.format(transcript=transcript), ConceptList)
+    obj = _structured(prompts.CONCEPTS.format(transcript=transcript) + prompts.lang_note(lang), ConceptList)
     out = [c.model_dump() for c in obj.concepts if c.term.strip() and c.definition.strip()]
     if not out:
         raise RuntimeError("No key concepts were returned. Try again.")
@@ -206,9 +207,9 @@ def _valid_mcq(q: MCQ) -> bool:
     return len(opts) == 4 and all(opts) and len(set(opts)) == 4 and 0 <= q.answer_index <= 3 and bool(q.question.strip())
 
 
-def generate_quiz(transcript: str, n: int = 8) -> list[dict]:
+def generate_quiz(transcript: str, n: int = 8, lang: str = "English") -> list[dict]:
     transcript = _check_transcript(transcript)
-    obj = _structured(prompts.QUIZ.format(transcript=transcript, n=n), Quiz)
+    obj = _structured(prompts.QUIZ.format(transcript=transcript, n=n) + prompts.lang_note(lang), Quiz)
     out = []
     for q in obj.questions:
         if _valid_mcq(q):                            # same structural check as our evaluation notebook
