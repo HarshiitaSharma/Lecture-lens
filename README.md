@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Live app** | [<LIVE_APP_URL>](https://lecture-lens-amkgcwchrpbi6espxfpehc.streamlit.app/) |
-| **Demo video** |**Demo video** | [Watch Demo](demo/demo.mp4) |
+| **Demo video** | [Watch Demo](https://github.com/HarshiitaSharma/Lecture-lens/blob/main/demo.mp4) |
 | **GitHub** | https://github.com/HarshiitaSharma/Lecture-lens |
 | **Course** | Neural Networks and Deep Learning Lab - Mini AI Product Development Project (Project 32, Category D: Multimodal and Generative AI) |
 | **Team** | Harshita Sharma (MCO23378), Diksha Garg (MCO23376) |
