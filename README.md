@@ -240,7 +240,6 @@ The grounding score is an **offline evaluation measure**. The live app currently
 | Full API flow (`/upload`, `/transcribe`, `/jobs`) on a 10-minute file | Completed in about 91 s |
 | Error handling: wrong file type, corrupt file, unknown job, over-length file | Each returned a clear message (HTTP 400 / 404) |
 
-The longest end-to-end test was 10 minutes. The 60-minute limit has not been tested end to end on the deployed app, and processing time on a free shared CPU is expected to be several minutes for a long lecture.
 
 ## 8. Data, models, licences and privacy
 
