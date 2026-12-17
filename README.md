@@ -50,28 +50,28 @@ flowchart TD
     B --> C[Video / Audio Upload]
     B --> D[YouTube Link]
     B --> E[Paste Transcript]
-
+ 
     C --> F[FFmpeg: 16 kHz mono WAV]
     F --> G[Faster-Whisper]
     D --> H[Gemini video transcription]
     E --> I[Timestamped transcript]
     G --> I
     H --> I
-
+ 
     I --> J[Validation and chunking]
     J --> K[Google Gemini]
-
+ 
     K --> L[Summary]
     K --> M[Key concepts]
     K --> N[Quiz]
-
+ 
     L --> O[Streamlit dashboard]
     M --> O
     N --> O
-
+ 
     O --> P[Interactive learning]
     O --> Q[DOCX / PDF / Markdown export]
-'''
+```
 
 **Components**
 
