@@ -71,7 +71,7 @@ flowchart TD
 
     O --> P[Interactive learning]
     O --> Q[DOCX / PDF / Markdown export]
-```
+'''
 
 **Components**
 
